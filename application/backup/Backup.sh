@@ -1,12 +1,12 @@
 #!/bin/sh
-#: Name:        BackupDatabaseToDatastore.sh
+#: Name:        Backup.sh
 #: Purpose:     Exports the application database, uploads it to the distributed datastore, and verifies integrity.
 #: Author:      Peter Winter
 #: Date:        17/11/2026
 #: Version:     1.0
 #:
-#: Usage:       BackupDatabaseToDatastore.sh "<periodicity>" ["build-machine"]
-#:              BackupDatabaseToDatastore.sh [-h|--help]
+#: Usage:       Backup.sh "<periodicity>" ["build-machine"]
+#:              Backup.sh [-h|--help]
 #:
 #: Parameters:
 #:   $1         [Required] Backup periodicity (hourly, daily, weekly, monthly, bimonthly, shutdown, manual)
@@ -48,7 +48,7 @@
 ####################################################################################
 
 # Exit immediately if any command exits with a non-zero status
-#set -x
+set -x
 set -e
 
 # Render self-extracting help documentation when -h or --help is supplied
@@ -97,8 +97,8 @@ err_file="backup_err_${timestamp}"
 /bin/echo "Log file is at: ${log_dir}/${log_file} on machine with IP address ${machine_ip}"
 /bin/echo "Error file is at: ${log_dir}/${err_file} on machine with IP address ${machine_ip}"
 
-exec 1>>"${log_dir}/${log_file}"
-exec 2>>"${log_dir}/${err_file}"
+#exec 1>>"${log_dir}/${log_file}"
+#exec 2>>"${log_dir}/${err_file}"
 
 # Extract deployment and database configuration values
 DB_PORT="$(${HOME}/utilities/config/ExtractConfigValue.sh 'DBPORT')"
@@ -134,42 +134,6 @@ datastore_ops="${HOME}/services/datastore/operations"
 
 # Ensure target backup datastore exists and check cooldown timestamp
 "${datastore_ops}/MountDatastore.sh" "backup-db" "distributed" "${bucket_suffix}"
-
-workarea_dir="${HOME}/runtime/datastore_workarea"
-if [ ! -d "${workarea_dir}" ]
-then
-        /bin/mkdir -p "${workarea_dir}"
-fi
-
-marker_file="${workarea_dir}/time_backup_written"
-/bin/rm -f "${marker_file}"
-
-if [ -n "$("${datastore_ops}/ListFromDatastore.sh" "backup-db" "time_backup_written" "${bucket_suffix}")" ]
-then
-        "${datastore_ops}/GetFromDatastore.sh" "backup-db" "time_backup_written" "${workarea_dir}" "${bucket_suffix}"
-fi
-
-if [ -f "${marker_file}" ]
-then
-        current_time="$(/usr/bin/date +%s)"
-        backup_time="$(/bin/cat "${marker_file}")"
-
-        time_buffer="300"
-        if [ "${build_machine}" = "build-machine" ]
-        then
-                time_buffer="0"
-        fi
-
-        elapsed="$((current_time - backup_time))"
-        if [ "${elapsed}" -lt "${time_buffer}" ]
-        then
-                exit 0
-        fi
-fi
-
-# Record updated backup timestamp marker in the datastore
-/usr/bin/date +%s > "${marker_file}"
-"${datastore_ops}/PutToDatastore.sh" "backup-db" "${marker_file}" "root" "distributed" "no" "${bucket_suffix}"
 
 # Prepare clean local staging directory and export database archive
 backup_dir="${HOME}/backups"
