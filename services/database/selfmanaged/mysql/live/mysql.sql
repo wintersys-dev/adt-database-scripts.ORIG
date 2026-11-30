@@ -26,3 +26,15 @@ DROP DATABASE IF EXISTS test;
 DROP USER IF EXISTS 'mysql'@'localhost';
 DROP USER IF EXISTS 'root'@'localhost';
 flush privileges;
+
+
+CREATE DATABASE IF NOT EXISTS adt_ops;
+
+CREATE TABLE IF NOT EXISTS adt_ops.adt_task_locks (
+    task_name   VARCHAR(255) PRIMARY KEY,
+    locked_by   VARCHAR(255) NOT NULL,
+    acquired_at BIGINT NOT NULL,
+    expires_at  BIGINT NOT NULL,
+    INDEX idx_expires_at (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
