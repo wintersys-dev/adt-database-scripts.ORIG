@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS adt_ops.adt_task_locks (
 CREATE TABLE IF NOT EXISTS adt_ops.adt_filesystem_delta_index (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     bucket_type VARCHAR(64) NOT NULL,
-    source_ip VARCHAR(45) NOT NULL,
+    source_node VARCHAR(128) NOT NULL,
     op_type VARCHAR(8) NOT NULL,
     s3_key VARCHAR(255) NOT NULL,
     created_epoch BIGINT NOT NULL,
