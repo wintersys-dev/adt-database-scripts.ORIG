@@ -75,7 +75,7 @@ fi
 periodicity="${1}"
 max_archives="${2:-5}"
 
-backup_script="${HOME}/services/database/Backup.sh"
+backup_script="${HOME}/application/backup/Backup.sh"
 if [ ! -x "${backup_script}" ]
 then
         /bin/echo "Error: Database backup script missing or not executable at ${backup_script}" >&2
