@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS adt_ops.adt_task_locks (
     INDEX idx_expires_at (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS adt_filesystem_delta_index (
+CREATE TABLE IF NOT EXISTS adt_ops.adt_filesystem_delta_index (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     bucket_type VARCHAR(64) NOT NULL,
     source_ip VARCHAR(45) NOT NULL,
