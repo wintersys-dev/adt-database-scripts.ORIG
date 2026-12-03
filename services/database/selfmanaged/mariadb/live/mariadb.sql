@@ -41,14 +41,15 @@ CREATE TABLE IF NOT EXISTS adt_ops.adt_task_locks (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS adt_ops.adt_filesystem_delta_index (
-    id BIGSERIAL PRIMARY KEY,
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
     bucket_type VARCHAR(64) NOT NULL,
     source_node VARCHAR(128) NOT NULL,
     op_type VARCHAR(8) NOT NULL,
     s3_key VARCHAR(255) NOT NULL,
     sha256 VARCHAR(64),
-    created_epoch BIGINT NOT NULL
-);
+    created_epoch BIGINT NOT NULL,
+    INDEX idx_adt_fs_idx_lookup (bucket_type, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 DELETE FROM mysql.user WHERE user='' AND host='%';
